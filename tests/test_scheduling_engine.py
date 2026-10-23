@@ -130,6 +130,23 @@ class SJFTests(unittest.TestCase):
         s.run()
         self.assertEqual(order_of(s), [1, 2, 3])
 
+    def test_waiting_and_turnaround_are_computed(self):
+        """Same spec as test_shortest_burst_runs_first: Short (burst 2) runs
+        0-2, Mid (burst 5) runs 2-7, Long (burst 9) runs 7-16. SJF is
+        non-preemptive, so each process's waiting time is just its start
+        time (all three arrive at 0)."""
+        s = SJFScheduler(build([
+            (1, "Long", 0, 9, 0), (2, "Short", 0, 2, 0), (3, "Mid", 0, 5, 0),
+        ]))
+        s.run()
+        by_pid = {p.pid: p for p in s.completed}
+        self.assertEqual(by_pid[2].waiting_time, 0)
+        self.assertEqual(by_pid[2].turnaround_time, 2)
+        self.assertEqual(by_pid[3].waiting_time, 2)
+        self.assertEqual(by_pid[3].turnaround_time, 7)
+        self.assertEqual(by_pid[1].waiting_time, 7)
+        self.assertEqual(by_pid[1].turnaround_time, 16)
+
 
 class PriorityTests(unittest.TestCase):
     def test_lower_number_runs_first(self):
@@ -162,6 +179,23 @@ class PriorityTests(unittest.TestCase):
         s.run()
         self.assertEqual(s.timeline[0], (1, "Running", 0, 5))
         self.assertEqual(order_of(s), [1, 2])
+
+    def test_waiting_and_turnaround_are_computed(self):
+        """Same spec as test_lower_number_runs_first: High (prio 1) runs
+        0-3, Mid (prio 5) runs 3-6, Low (prio 9) runs 6-9. Priority is
+        non-preemptive, so each process's waiting time is just its start
+        time (all three arrive at 0)."""
+        s = PriorityScheduler(build([
+            (1, "Low", 0, 3, 9), (2, "High", 0, 3, 1), (3, "Mid", 0, 3, 5),
+        ]))
+        s.run()
+        by_pid = {p.pid: p for p in s.completed}
+        self.assertEqual(by_pid[2].waiting_time, 0)
+        self.assertEqual(by_pid[2].turnaround_time, 3)
+        self.assertEqual(by_pid[3].waiting_time, 3)
+        self.assertEqual(by_pid[3].turnaround_time, 6)
+        self.assertEqual(by_pid[1].waiting_time, 6)
+        self.assertEqual(by_pid[1].turnaround_time, 9)
 
 
 class RoundRobinTests(unittest.TestCase):
