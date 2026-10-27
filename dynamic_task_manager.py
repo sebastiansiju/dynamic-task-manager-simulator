@@ -1,14 +1,23 @@
-
+from __future__ import annotations
 
 import heapq
 import itertools
-import tkinter as tk
 from abc import ABC, abstractmethod
 from collections import deque
 from dataclasses import dataclass, field
 from enum import Enum
-from tkinter import messagebox, ttk
 from typing import Iterator, List, Optional, Tuple
+
+try:
+    import tkinter as tk
+    from tkinter import messagebox, ttk
+except ImportError:
+    # Lets Process/ProcessState/Scheduler and its subclasses be imported and
+    # unit-tested on a Python without Tkinter installed; only building the
+    # GUI itself (TaskManagerGUI) requires it.
+    tk = None
+    ttk = None
+    messagebox = None
 
 
 
@@ -271,7 +280,7 @@ GANTT_MIN_LABEL_SLICE_WIDTH = 22  # slices narrower than this skip their text la
 # GUI
 # ===========================================================================
 
-class TaskManagerGUI(tk.Tk):
+class TaskManagerGUI(tk.Tk if tk is not None else object):
     """Tkinter front end: lets the user build a process list, pick a
     scheduling algorithm, run it against the engine above, and view the
     resulting wait/turnaround times and a Gantt chart of the timeline."""
