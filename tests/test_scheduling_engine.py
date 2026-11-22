@@ -10,6 +10,7 @@ import unittest
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
+import dynamic_task_manager as dtm  # noqa: E402
 from dynamic_task_manager import (  # noqa: E402
     FCFSScheduler,
     PriorityScheduler,
@@ -337,6 +338,21 @@ class CrossSchedulerTests(unittest.TestCase):
         self.assertEqual([e - st for _p, _n, st, e in s.timeline], [2, 2, 2, 1])
         self.assertEqual(s.time, 7)
         self.assertEqual(s.completed[0].waiting_time, 0)
+
+
+class MainEntryPointTests(unittest.TestCase):
+    def test_main_without_tkinter_exits_with_a_clear_message(self):
+        """main() must not let TaskManagerGUI() fail deep inside widget
+        construction with an unrelated AttributeError when Tkinter isn't
+        installed -- it should exit with a message that says so."""
+        original_tk = dtm.tk
+        dtm.tk = None
+        try:
+            with self.assertRaises(SystemExit) as ctx:
+                dtm.main()
+            self.assertIn("Tkinter", str(ctx.exception))
+        finally:
+            dtm.tk = original_tk
 
 
 if __name__ == "__main__":

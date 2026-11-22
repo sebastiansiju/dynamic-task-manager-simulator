@@ -564,7 +564,17 @@ class TaskManagerGUI(tk.Tk if tk is not None else object):
 
 
 def main() -> None:
-    """Launch the Task Manager Simulator GUI."""
+    """Launch the Task Manager Simulator GUI.
+
+    Exits with a clear message if Tkinter isn't installed, rather than
+    letting TaskManagerGUI() fail deep inside widget construction with an
+    unrelated AttributeError.
+    """
+    if tk is None:
+        raise SystemExit(
+            "Tkinter is required to run the GUI but is not installed.\n"
+            "On Debian/Ubuntu: sudo apt install python3-tk"
+        )
     app = TaskManagerGUI()
     app.mainloop()
 
