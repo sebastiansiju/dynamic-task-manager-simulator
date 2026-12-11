@@ -292,6 +292,7 @@ class TaskManagerGUI(tk.Tk if tk is not None else object):
         self.minsize(880, 600)
 
         self._next_pid = 1
+        self._last_scheduler: Optional[Scheduler] = None
         self._build_layout()
         self._load_sample_processes()
 
@@ -415,6 +416,7 @@ class TaskManagerGUI(tk.Tk if tk is not None else object):
 
         self.gantt_canvas = tk.Canvas(gantt_frame, background="white", height=GANTT_CANVAS_HEIGHT)
         self.gantt_canvas.pack(fill="both", expand=True)
+        self.gantt_canvas.bind("<Configure>", self._on_gantt_resize)
 
     # ------------------------------------------------------------ actions
     def _add_process(self) -> None:
@@ -490,7 +492,18 @@ class TaskManagerGUI(tk.Tk if tk is not None else object):
         self._render_results(scheduler)
 
     # ------------------------------------------------------------ render
+    def _on_gantt_resize(self, _event: tk.Event) -> None:
+        """Redraw the Gantt chart to fit the canvas's new size.
+
+        Without this, resizing the window after a run leaves the chart at
+        its old pixel width -- clipped if the window shrank, or stranded
+        in a corner with blank canvas beside it if the window grew.
+        """
+        if self._last_scheduler is not None:
+            self._draw_gantt(self._last_scheduler)
+
     def _render_results(self, scheduler: Scheduler) -> None:
+        self._last_scheduler = scheduler
         for row in self.results_tree.get_children():
             self.results_tree.delete(row)
 
